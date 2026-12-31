@@ -59,6 +59,7 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #bar{display:block;height:100%;background:var(--bg)}
 #foot.last #bar{background:var(--red)}
 #bye{white-space:nowrap}#foot .b{background:#fff;color:var(--ink)}
+#vmsg{border-radius:12px;padding:8px 12px;margin:0;overflow-wrap:anywhere;background:#ffe1df}#vmsg.be{background:#d9f5dc}
 dialog{border:0;border-radius:24px;padding:22px;width:min(560px,calc(100% - 24px));max-height:88%;color:var(--ink);background:#fff}
 dialog::backdrop{background:#14205cb0}
 dialog h2{margin:0 0 10px;font-size:26px;line-height:1.1}
@@ -97,8 +98,8 @@ header{grid-column:1/3}#stage{grid-row:2/4}#word{align-self:center}#go{grid-row:
 <script>{
 const $=i=>document.getElementById(i),app=$('app');
 const W=`🐱 gat gato|☀️ sol sol|🏠 casa casa|🐶 gos perro|🐟 peix pez|🌙 lluna luna|🌸 flor flor|🍞 pa pan|🍎 poma manzana|🥚 ou huevo|🚂 tren tren|🚗 cotxe coche|🐮 vaca vaca|🐷 porc cerdo|👃 nas nariz|🦶 peu pie|⚽ pilota pelota|🐵 mico mono|🌹 rosa rosa|🍐 pera pera|🎈 globus globo|🔑 clau llave|🛏️ llit cama|⛵ barca barco|🧀 formatge queso|🍇 raïm uvas|🐻 os oso|🐸 granota rana|🌳 arbre árbol|🔥 foc fuego|☁️ núvol nube|🤖 robot robot`.split('|').map(x=>x.split(' '));
-const T={ca:{ask:'Escriu què és',rd:'Llegeix i toca el dibuix',no:'Gairebé! Torna-la a llegir',ok:['Molt bé!','Genial!','Ho has clavat!'],hint:'Busca la lletra vermella',wow:'Ho has aconseguit!',more:'Vull jugar més',alb:'Paraules que ja sé',none:'Encara no n’hi ha cap. Fes la primera!',go:'Mira ',vid:'vídeos',back:'Torna al joc',last:'Queda 1 minut!',end:'S’ha acabat el temps. Juguem!'},
-es:{ask:'Escribe qué es',rd:'Lee y toca el dibujo',no:'¡Casi! Vuelve a leerla',ok:['¡Muy bien!','¡Genial!','¡Lo has clavado!'],hint:'Busca la letra roja',wow:'¡Lo has conseguido!',more:'Quiero jugar más',alb:'Palabras que ya sé',none:'Todavía no hay ninguna. ¡Haz la primera!',go:'Ver ',vid:'vídeos',back:'Volver al juego',last:'¡Queda 1 minuto!',end:'Se acabó el tiempo. ¡A jugar!'}};
+const T={ca:{ask:'Escriu què és',rd:'Llegeix i toca el dibuix',no:'Gairebé! Torna-la a llegir',ok:['Molt bé!','Genial!','Ho has clavat!'],hint:'Busca la lletra vermella',wow:'Ho has aconseguit!',more:'Vull jugar més',alb:'Paraules que ja sé',none:'Encara no n’hi ha cap. Fes la primera!',go:'Mira ',vid:'vídeos',falta:'Adults: falten els vídeos',back:'Torna al joc',last:'Queda 1 minut!',end:'S’ha acabat el temps. Juguem!'},
+es:{ask:'Escribe qué es',rd:'Lee y toca el dibujo',no:'¡Casi! Vuelve a leerla',ok:['¡Muy bien!','¡Genial!','¡Lo has clavado!'],hint:'Busca la letra roja',wow:'¡Lo has conseguido!',more:'Quiero jugar más',alb:'Palabras que ya sé',none:'Todavía no hay ninguna. ¡Haz la primera!',go:'Ver ',vid:'vídeos',falta:'Adultos: faltan los vídeos',back:'Volver al juego',last:'¡Queda 1 minuto!',end:'Se acabó el tiempo. ¡A jugar!'}};
 const load=(k,d)=>{try{return {...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const S=load('tele-set',{lang:'ca',mode:'mem',cas:'up',dest:'yt',own:'',game:'both',vids:'',mins:'10'}),A=load('tele-album',{});
 if(!S.v){S.v=2;S.mode='mem';save('tele-set',S)}
@@ -161,7 +162,7 @@ function draw(msg){
  const d=g.i>2,w=cur(),x=t();app.classList.toggle('done',d);
  $('prog').innerHTML=[0,1,2].map(i=>`<i class="${i<g.i?'on':''}"></i>`).join('');$('prog').ariaLabel=`${g.i} / 3`;
  const rd=!d&&w.r&&!w.ok;$('pic').className=rd?'txt':'';$('pic').style.setProperty('--n',rd?Math.max(3,[...w.w].length):1);$('pic').textContent=d?'🎉':rd?cs(w.w):w.e;
- const k=S.dest=='kids',inn=S.dest=='in'&&vids().length;$('yt').href=k?'https://www.youtubekids.com/':'https://www.youtube.com/';$('yt').textContent=x.go+(inn?x.vid:k?'YouTube Kids':'YouTube');
+ const k=S.dest=='kids',inn=S.dest=='in',buit=inn&&!vids().length;$('yt').href=k?'https://www.youtubekids.com/':'https://www.youtube.com/';$('yt').textContent=buit?x.falta:x.go+(inn?x.vid:k?'YouTube Kids':'YouTube');
  $('wow').textContent=x.wow;$('more').textContent=x.more;
  if(d)return;
  $('msg').textContent=msg||(w.r?x.rd:x.ask);$('say').hidden=noSay();
@@ -194,16 +195,16 @@ function flash(k){const b=document.querySelector(`#keys [data-k="${k}"]`);if(b){
 const fresh=()=>{bad=0;pick();draw()};
 $('keys').onclick=e=>{const k=e.target.dataset.k;if(k){press(k);flash(k)}else if(e.target.dataset.p)choose(+e.target.dataset.p)};
 addEventListener('keydown',e=>{if(end||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(/^\p{L}$/u.test(e.key)){const k=norm(e.key);press(k);if(/^[a-zñç]$/.test(k))flash(k)}});
-$('say').onclick=speak;$('more').onclick=fresh;$('yt').onclick=e=>{if(S.dest=='in'&&vids().length){e.preventDefault();watch()}else setTimeout(fresh,1500)};$('back').onclick=()=>stop();
+$('say').onclick=speak;$('more').onclick=fresh;$('yt').onclick=e=>{if(S.dest=='in'){e.preventDefault();vids().length?watch():$('set').click()}else setTimeout(fresh,1500)};$('back').onclick=()=>stop();
 $('alb').onclick=()=>{const l=Object.entries(A);$('albt').textContent=l.length?`${t().alb}: ${l.length}`:t().none;
  $('cards').replaceChildren(...l.map(([w,v])=>{const d=document.createElement('div'),s=document.createElement('span');s.textContent=v.e;d.append(s,cs(w));return d}));$('dalb').showModal()};
 let r;$('set').onclick=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);r=a*b;$('sum').textContent=`Quant fan ${a} × ${b}?`;$('ans').value='';$('dgate').showModal()};
 $('gate').onsubmit=e=>{e.preventDefault();if(+$('ans').value!==r){$('ans').value='';return}$('dgate').close();$('dset').showModal()};
 for(const k of ['lang','game','mode','cas','dest','own','vids','mins']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;save('tele-set',S);check()}}
 function check(){const n=lines().length,b=lines().filter((l,i)=>!parse(l,i));
- $('vmsg').textContent=!n?'Encara no hi ha vídeos: mentrestant, el botó obre YouTube sense límit.':b.length?'No serveix: '+b.join(', ')+'. Cal l’enllaç d’un vídeo o d’una llista (els canals amb @ no funcionen).':n+(n==1?' enllaç correcte.':' enllaços correctes.')}
+ $('vmsg').textContent=!n?'Encara no hi ha cap vídeo. Enganxa un enllaç aquí sobre.':b.length?'No serveix: '+b.join(', ')+'. Cal l’enllaç d’un vídeo o d’una llista (els canals amb @ no funcionen).':n+(n==1?' enllaç correcte.':' enllaços correctes.');$('vmsg').className=n&&!b.length?'be':'mal'}
 check();
-$('dset').onclose=()=>{busy||fresh()};
+$('dset').onclose=()=>{if(busy)return;g.i>2?draw():fresh()}; // si ja ha acabat, conserva el premi
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 try{speechSynthesis.onvoiceschanged=()=>{$('say').hidden=noSay()}}catch{}
 const start=d=>{if(d?.words)g=d;else pick();if(g.i<3&&(cur().ok||g.n>=[...cur().w].length)){g.i++;g.n=0}draw()};
