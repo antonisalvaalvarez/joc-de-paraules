@@ -49,7 +49,8 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 .yum #pic{animation:y .28s}.no #slots,.no .txt{animation:n .3s}.win #pic{animation:j .6s}
 @keyframes y{50%{transform:scale(1.06)}}@keyframes n{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes j{30%{transform:translateY(-22px)}60%{transform:none}80%{transform:translateY(-8px)}}}
 #watch{position:fixed;inset:0;background:var(--ink);color:#fff;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding:8px}
-#list{display:flex;gap:8px;overflow-x:auto;padding:4px}
+#list{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow-y:auto;padding:4px}
+@media(max-height:560px){#list{flex-wrap:nowrap;overflow-x:auto}}
 #list button{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:4px 14px;font-weight:800}
 #list button.on{background:var(--bg)}
 #list img{height:42px;border-radius:8px;margin-left:-8px}
@@ -139,11 +140,12 @@ function parse(line,i){
 }
 const lines=()=>S.vids.split('\n').map(x=>x.trim()).filter(Boolean),vids=()=>{const v=lines().map(parse).filter(Boolean);return v.length?v:DEF};
 // Llistes de sèrie: s'usen mentre no n'hi hagi cap de vàlida als ajustos.
-const DEF=[['Trucs','PLsdhqmqbkMdGfbAPvb2zp7-rnZsaBqp_r'],['Jocs de futbol','PLScy7KzrSWtlk-J83b9_ARtqHe6hkyoIl'],['Aprèn futbol','PLFl-ZH01bTztHdbyuC8sTamsFVcG9DJ1M']].map(([name,list])=>({name,list,id:null}));
+// L'últim número és per quants vídeos pot començar, a l'atzar.
+const DEF=[['⚽ Futbol','PLsdhqmqbkMdGfbAPvb2zp7-rnZsaBqp_r',7],['🤖 Robots','PLQIm9FH0BaLzR2Kb-raKdffPstqK_lxmz',40],['🧱 Blocs','PL3RK-YxKgGTeeibv_GRhpXl_xE8LVTxSA',30],['🦖 Dinosaures','PLZJBOa6rTD-I',6],['🦁 Animals','PL_Y3qbepMRobmH0XmoZ3OL8WDDbuxM3px',40],['🧪 Experiments','PLWMYMD0Gnd9QxtSoMcEaNP0i1KaJ325n8',40]].map(([name,list,n])=>({name,list,n,id:null}));
 const clock=(k,v)=>{try{return v===undefined?+localStorage.getItem(k)||0:localStorage.setItem(k,v)}catch{return 0}};
 let end=0,tick;
 function play(v,b){
- const q=new URLSearchParams({autoplay:1,playsinline:1,rel:0,fs:0,iv_load_policy:3});if(v.list)q.set('list',v.list);
+ const q=new URLSearchParams({autoplay:1,playsinline:1,rel:0,fs:0,iv_load_policy:3});if(v.list)q.set('list',v.list);if(v.n)q.set('index',Math.floor(Math.random()*v.n));
  const f=document.createElement('iframe');f.title=v.name;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
  f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation'); // sense finestres: no pot saltar a YouTube
  f.src='https://www.youtube.com/embed/'+(v.id||'videoseries')+'?'+q;$('player').replaceChildren(f);
@@ -153,7 +155,7 @@ function watch(until){
  const L=vids();
  end=until||Date.now()+S.mins*60000;clock('tele-end',end);
  $('list').replaceChildren(...L.map(v=>{const b=document.createElement('button');if(v.id){const i=new Image;i.alt='';i.src=`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;i.onerror=()=>i.remove();b.append(i)}b.append(v.name);b.onclick=()=>play(v,b);return b}));
- $('back').textContent=t().back;$('watch').hidden=false;play(L[0],$('list').firstChild);clearInterval(tick);tick=setInterval(time,1000);time();
+ $('back').textContent=t().back;$('watch').hidden=false;const i=L[0].n?Math.floor(Math.random()*L.length):0;play(L[i],$('list').children[i]);clearInterval(tick);tick=setInterval(time,1000);time();
 }
 function time(){
  if(!end)return;const left=end-Date.now(),all=S.mins*60000;if(left<=0)return stop(t().end);
@@ -206,7 +208,7 @@ let r;$('set').onclick=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor
 $('gate').onsubmit=e=>{e.preventDefault();if(+$('ans').value!==r){$('ans').value='';return}$('dgate').close();$('dset').showModal()};
 for(const k of ['lang','game','mode','cas','dest','own','vids','mins']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;save('tele-set',S);check()}}
 function check(){const n=lines().length,b=lines().filter((l,i)=>!parse(l,i));
- $('vmsg').textContent=!n?'Sense enllaços teus, surten les llistes de futbol que ja porta el joc.':b.length?'No serveix: '+b.join(', ')+'. Cal l’enllaç d’un vídeo o d’una llista copiat des de l’app de YouTube (no serveixen els de share.google ni els canals amb @).':n+(n==1?' enllaç correcte.':' enllaços correctes.');$('vmsg').className=!b.length?'be':'mal'}
+ $('vmsg').textContent=!n?'Sense enllaços teus, surten els temes que ja porta el joc (futbol, robots, animals...).':b.length?'No serveix: '+b.join(', ')+'. Cal l’enllaç d’un vídeo o d’una llista copiat des de l’app de YouTube (no serveixen els de share.google ni els canals amb @).':n+(n==1?' enllaç correcte.':' enllaços correctes.');$('vmsg').className=!b.length?'be':'mal'}
 check();
 $('dset').onclose=()=>{if(busy)return;g.i>2?draw():fresh()}; // si ja ha acabat, conserva el premi
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
