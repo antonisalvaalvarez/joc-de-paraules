@@ -34,6 +34,7 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #keys{display:grid;gap:6px}
 #keys div{display:flex;justify-content:center;gap:5px}
 #keys button{flex:0 1 74px;height:clamp(48px,7.5vh,64px);padding:0;border:0;border-radius:12px;background:#fff;font-size:clamp(23px,4vw,31px);font-weight:800;line-height:1;box-shadow:0 4px 0 #b86a00}
+#keys div:not(.pics) button{flex:0 1 min(74px,calc((100% - 45px)/10))}
 #keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #b86a00}
 #keys button.hint{background:var(--red);color:#fff}
 #keys button[data-k]:active,#keys button.hit{background:var(--blue);color:#fff;transform:scale(1.18);box-shadow:0 0 0 4px #fff;position:relative;z-index:1}
