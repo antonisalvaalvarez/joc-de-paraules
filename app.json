@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Joc de paraules",
+    "slug": "joc-de-paraules",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icona-512.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.jocdeparaules.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icona-maskable.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    }
+  }
+}

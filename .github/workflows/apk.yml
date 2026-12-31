@@ -1,0 +1,63 @@
+# Compila l'APK a GitHub, sense compte d'Expo.
+# Només es publica si està signat amb la clau pròpia (GitHub Secrets):
+#   ANDROID_KEYSTORE_BASE64 i ANDROID_KEYSTORE_PASSWORD (es creen amb crea-clau.ps1)
+name: APK
+on:
+  push:
+    branches: [app]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      TE_CLAU: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - name: Número de versió
+        run: node -e "const f='app.json',a=require('./'+f);a.expo.android.versionCode=+process.env.GITHUB_RUN_NUMBER;require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+      - run: npx expo prebuild -p android --no-install
+      - name: Compila
+        working-directory: android
+        env:
+          CLAU: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CONTRASENYA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ "$TE_CLAU" = "true" ]; then
+            echo "$CLAU" | base64 -d > "$RUNNER_TEMP/joc.p12"
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/joc.p12" \
+              -Pandroid.injected.signing.store.password="$CONTRASENYA" \
+              -Pandroid.injected.signing.key.alias=joc \
+              -Pandroid.injected.signing.key.password="$CONTRASENYA"
+            rm "$RUNNER_TEMP/joc.p12"
+          else
+            ./gradlew assembleRelease
+          fi
+      - run: cp android/app/build/outputs/apk/release/app-release.apk joc-de-paraules.apk
+      - name: Comprova permisos, signatura i correus dins de l'APK
+        run: |
+          EINES=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $EINES/aapt dump permissions joc-de-paraules.apk | tee permisos.txt
+          if grep "uses-permission: name='android.permission" permisos.txt | grep -v "android.permission.INTERNET'"; then
+            echo "::error::Hi ha permisos de més"; exit 1
+          fi
+          $EINES/apksigner verify --print-certs joc-de-paraules.apk | grep -E "DN|SHA-256"
+          echo "--- Correus trobats al codi de l'app ---"
+          unzip -p joc-de-paraules.apk assets/index.android.bundle | strings | grep -Eio '[a-z0-9._%+-]+@[a-z0-9.-]+\.(com|es|cat|net|org)' | sort -u || echo "cap"
+      - name: Publica l'enllaç de descàrrega
+        if: env.TE_CLAU == 'true'
+        run: |
+          TAG="apk-$GITHUB_RUN_NUMBER"
+          gh release create "$TAG" joc-de-paraules.apk --target "$GITHUB_SHA" --title "APK $GITHUB_RUN_NUMBER" --notes "Joc de paraules" \
+            || gh release upload "$TAG" joc-de-paraules.apk --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Avís si falta la clau
+        if: env.TE_CLAU != 'true'
+        run: echo "::warning::Compilació correcta, però falta la clau de signatura i no es publica cap APK."
