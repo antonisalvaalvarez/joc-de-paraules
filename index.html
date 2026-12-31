@@ -36,6 +36,7 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #keys button{flex:0 1 74px;height:clamp(48px,7.5vh,64px);padding:0;border:0;border-radius:12px;background:#fff;font-size:clamp(23px,4vw,31px);font-weight:800;line-height:1;box-shadow:0 4px 0 #b86a00}
 #keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #b86a00}
 #keys button.hint{background:var(--red);color:#fff}
+#keys button[data-k]:active,#keys button.hit{background:var(--blue);color:#fff;transform:scale(1.18);box-shadow:0 0 0 4px #fff;position:relative;z-index:1}
 #keys div.pics{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:8px}
 #keys .pics button{height:auto;aspect-ratio:1;max-height:150px;border-radius:20px;font-size:clamp(46px,13vw,88px)}
 #keys .pics button:disabled{opacity:.3;box-shadow:none}
@@ -188,9 +189,11 @@ function choose(i){
  if(w.pics[i]==w.e){w.ok=1;return win(w)}
  w.out.push(i);fx('no');draw(t().no);busy=true;setTimeout(()=>{busy=false},900);
 }
+// Es crida després de redibuixar el teclat, perquè el ressaltat no es perdi.
+function flash(k){const b=document.querySelector(`#keys [data-k="${k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),350)}}
 const fresh=()=>{bad=0;pick();draw()};
-$('keys').onclick=e=>{const k=e.target.dataset.k;if(k)press(k);else if(e.target.dataset.p)choose(+e.target.dataset.p)};
-addEventListener('keydown',e=>{if(end||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(/^\p{L}$/u.test(e.key))press(norm(e.key))});
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(k){press(k);flash(k)}else if(e.target.dataset.p)choose(+e.target.dataset.p)};
+addEventListener('keydown',e=>{if(end||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(/^\p{L}$/u.test(e.key)){const k=norm(e.key);press(k);if(/^[a-zñç]$/.test(k))flash(k)}});
 $('say').onclick=speak;$('more').onclick=fresh;$('yt').onclick=e=>{if(S.dest=='in'&&vids().length){e.preventDefault();watch()}else setTimeout(fresh,1500)};$('back').onclick=()=>stop();
 $('alb').onclick=()=>{const l=Object.entries(A);$('albt').textContent=l.length?`${t().alb}: ${l.length}`:t().none;
  $('cards').replaceChildren(...l.map(([w,v])=>{const d=document.createElement('div'),s=document.createElement('span');s.textContent=v.e;d.append(s,cs(w));return d}));$('dalb').showModal()};
