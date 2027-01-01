@@ -100,41 +100,48 @@ header{grid-column:1/3}#stage{grid-row:2/4}#word{align-self:center}#go{grid-row:
 <label>Lletra<select id="cas"><option value="up">MAJÚSCULES</option><option value="low">minúscules</option></select></label>
 <label>En acabar obre<select id="dest"><option value="in">Vídeos dins del joc, amb temps limitat</option><option value="yt">YouTube</option><option value="kids">YouTube Kids</option></select></label>
 <label>Vídeos: un enllaç de YouTube per línia (vídeo o llista). Hi pots posar un nom al davant<textarea id="vids" rows="4" placeholder="Dinosaures https://youtube.com/playlist?list=..."></textarea></label><p id="vmsg" role="status"></p>
-<label>Temps de vídeos<select id="mins"><option value="5">5 minuts</option><option value="10">10 minuts</option><option value="15">15 minuts</option><option value="20">20 minuts</option></select></label>
+<label>Temps de vídeos<select id="mins"><option value="5">5 minuts</option><option value="8">8 minuts</option><option value="10">10 minuts</option><option value="15">15 minuts</option><option value="20">20 minuts</option></select></label>
 <label>Paraules vostres, separades per comes (noms, personatges...). Surten per escriure, no per llegir<textarea id="own" rows="2"></textarea></label>
 <button class="b" data-x>Desa i torna al joc</button></dialog>
 <script>{
 const $=i=>document.getElementById(i),app=$('app');
 const W=`🐱 gat gato|☀️ sol sol|🏠 casa casa|🐶 gos perro|🐟 peix pez|🌙 lluna luna|🌸 flor flor|🍞 pa pan|🍎 poma manzana|🥚 ou huevo|🚂 tren tren|🚗 cotxe coche|🐮 vaca vaca|🐷 porc cerdo|👃 nas nariz|🦶 peu pie|⚽ pilota pelota|🐵 mico mono|🌹 rosa rosa|🍐 pera pera|🎈 globus globo|🔑 clau llave|🛏️ llit cama|⛵ barca barco|🧀 formatge queso|🍇 raïm uvas|🐻 os oso|🐸 granota rana|🌳 arbre árbol|🔥 foc fuego|☁️ núvol nube|🤖 robot robot`.split('|').map(x=>x.split(' '));
-const T={ca:{ask:'Escriu què és',rd:'Llegeix i toca el dibuix',no:'Gairebé! Torna-la a llegir',ok:['Molt bé!','Genial!','Ho has clavat!'],hint:'Busca la lletra vermella',amics:'Amics del 10',again:'Torna-ho a provar',wow:'Ho has aconseguit!',more:'Vull jugar més',alb:'Paraules que ja sé',none:'Encara no n’hi ha cap. Fes la primera!',go:'Mira ',vid:'vídeos',back:'Torna al joc',last:'Queda 1 minut!',end:'S’ha acabat el temps. Juguem!'},
-es:{ask:'Escribe qué es',rd:'Lee y toca el dibujo',no:'¡Casi! Vuelve a leerla',ok:['¡Muy bien!','¡Genial!','¡Lo has clavado!'],hint:'Busca la letra roja',amics:'Amigos del 10',again:'Prueba otra vez',wow:'¡Lo has conseguido!',more:'Quiero jugar más',alb:'Palabras que ya sé',none:'Todavía no hay ninguna. ¡Haz la primera!',go:'Ver ',vid:'vídeos',back:'Volver al juego',last:'¡Queda 1 minuto!',end:'Se acabó el tiempo. ¡A jugar!'}};
+const T={ca:{ask:'Escriu què és',rd:'Llegeix i toca el dibuix',no:'Gairebé! Prova amb una altra',ok:['Molt bé!','Genial!','Ho has clavat!'],hint:'Busca la lletra vermella',amics:'Amics del 10',again:'Torna-ho a provar',wow:'Ho has aconseguit!',more:'Vull jugar més',alb:'Paraules que ja sé',none:'Encara no n’hi ha cap. Fes la primera!',go:'Mira ',vid:'vídeos',back:'Torna al joc',last:'Queda 1 minut!',end:'S’ha acabat el temps. Juguem!'},
+es:{ask:'Escribe qué es',rd:'Lee y toca el dibujo',no:'¡Casi! Prueba con otra',ok:['¡Muy bien!','¡Genial!','¡Lo has clavado!'],hint:'Busca la letra roja',amics:'Amigos del 10',again:'Prueba otra vez',wow:'¡Lo has conseguido!',more:'Quiero jugar más',alb:'Palabras que ya sé',none:'Todavía no hay ninguna. ¡Haz la primera!',go:'Ver ',vid:'vídeos',back:'Volver al juego',last:'¡Queda 1 minuto!',end:'Se acabó el tiempo. ¡A jugar!'}};
 const load=(k,d)=>{try{return {...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const S=load('tele-set',{lang:'ca',mode:'mem',cas:'up',dest:'in',own:'',game:'both',vids:'',mins:'10'}),A=load('tele-album',{});
+const S=load('tele-set',{lang:'ca',mode:'mem',cas:'up',dest:'in',own:'',game:'both',vids:'',mins:'8'}),A=load('tele-album',{});
 if(!S.v){S.v=2;S.mode='mem';save('tele-set',S)}
 if(S.v<4){S.v=4;S.dest='in';save('tele-set',S)}
+const N=4; // exercicis per partida: N-1 paraules i els amics del 10
+if(!S.t8){S.t8=1;S.mins='8';save('tele-set',S)}
 const APP=/Android/.test(navigator.userAgent); // a Android obre l'app de YouTube, no la web
 let g,bad=0,busy=false;
 const norm=c=>/[ñç]/i.test(c)?c.normalize('NFC').toLowerCase():c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const cs=s=>S.cas=='up'?s.toUpperCase():s.toLowerCase();
-const cur=()=>g.words[g.i],t=()=>T[(cur()||g.words[2]).l];
+const cur=()=>g.words[g.i],t=()=>T[(cur()||g.words[N-1]).l];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+// Converteix una paraula en exercici de llegir: 4 dibuixos, un de correcte.
+function reading(x){
+ const fl='🌸🌹';x.r=1;x.out=[];x.f=x.f||0;
+ x.pics=shuf(W.map(([e])=>e)).filter(e=>e!=x.e&&!(fl.includes(e)&&fl.includes(x.e))).slice(0,3);
+ x.pics.splice(Math.floor(Math.random()*4),0,x.e);return x;
+}
 function pick(){
  const ls=S.lang=='all'?['ca','es']:[S.lang],used=new Set(g?g.words.map(x=>x.w).filter(Boolean):[]);
  let p=W.flatMap(([e,c,s])=>ls.map(l=>({e,l,w:l=='ca'?c:s})));
  const o=S.own.split(/[,\n]/).map(x=>x.normalize('NFC').replace(/[^\p{L}]/gu,'').slice(0,10)).filter(Boolean).map(w=>({e:'⭐',l:ls[0],w}));
  const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).filter(x=>!used.has(x.w));
- const out=[],add=a=>{for(const x of a)if(out.length<2&&!out.some(y=>y.w==x.w||(y.e==x.e&&x.e!='⭐')))return out.push(x)};
- add(mix(p.filter(x=>x.w.length<5)));if(S.game!='read')add(mix(o));while(out.length<2)add(mix(p.filter(x=>x.w.length<7)));
- const ri=S.game=='both'?[0]:S.game=='read'?[0,1]:[],fl='🌸🌹';
- for(const i of ri){const x=out[i];x.r=1;x.out=[];
-  x.pics=mix(W.map(([e])=>({e}))).map(y=>y.e).filter(e=>e!=x.e&&!(fl.includes(e)&&fl.includes(x.e))).slice(0,3);
-  x.pics.splice(Math.floor(Math.random()*4),0,x.e)}
- // Tercer exercici: 3 amics del 10, amb números diferents.
+ const out=[],add=a=>{for(const x of a)if(out.length<N-1&&!out.some(y=>y.w==x.w||(y.e==x.e&&x.e!='⭐')))return out.push(x)};
+ add(mix(p.filter(x=>x.w.length<5)));if(S.game!='read')add(mix(o));while(out.length<N-1)add(mix(p.filter(x=>x.w.length<7)));
+ const ri=S.game=='both'?[0]:S.game=='read'?out.map((_,i)=>i):[];
+ for(const i of ri)reading(out[i]);
+ // Últim exercici: 3 amics del 10, amb números diferents.
  out.push({num:1,l:out[1].l,q:mix([1,2,3,4,5,6,7,8,9].map(n=>({n}))).map(x=>x.n).slice(0,3),k:0});
  g={words:out,i:0,n:0};
 }
 const hidden=()=>{const w=cur();return w.e!='⭐'&&(S.mode=='mem'||S.mode=='prog'&&(A[w.w]?.n||0)>=2)};
 const voice=()=>{try{return speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(cur()?.l))}catch{}};
-const noSay=()=>!!cur()?.num||!voice()||!!(cur()?.r&&!cur().ok&&cur().out.length<2);
+const noSay=()=>!!cur()?.num||!voice()||!!(cur()?.r&&!cur().ok&&cur().f<2);
 // Una línia: nom opcional + enllaç. Retorna null si l'enllaç no serveix.
 function parse(line,i){
  const m=line.match(/^(.*?)((?:https?:\/\/|www\.|m\.|youtu)\S+)/i);if(!m)return null;
@@ -173,8 +180,8 @@ function time(){
 function stop(msg){end=0;clock('tele-end',0);clearInterval(tick);$('player').replaceChildren();$('watch').hidden=true;$('bye').textContent='';bad=0;pick();draw(msg)}
 addEventListener('visibilitychange',time);
 function draw(msg){
- const d=g.i>2,w=cur(),x=t();app.classList.toggle('done',d);
- $('prog').innerHTML=[0,1,2].map(i=>`<i class="${i<g.i?'on':''}"></i>`).join('');$('prog').ariaLabel=`${g.i} / 3`;
+ const d=g.i>=N,w=cur(),x=t();app.classList.toggle('done',d);
+ $('prog').innerHTML=[...Array(N).keys()].map(i=>`<i class="${i<g.i?'on':''}"></i>`).join('');$('prog').ariaLabel=`${g.i} / ${N}`;
  const nm=!d&&w.num,rd=!d&&w.r&&!w.ok;$('pic').className=nm?'num':rd?'txt':'';$('pic').style.setProperty('--n',rd?Math.max(3,[...w.w].length):1);$('pic').textContent=d?'🎉':rd?cs(w.w):w.e;
  const k=S.dest=='kids',inn=S.dest=='in';$('yt').href=k?'https://www.youtubekids.com/':APP?'intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2F;end':'https://www.youtube.com/';
  $('yt').target=APP&&!k?'_self':'_blank';$('yt').textContent=x.go+(inn?x.vid:k?'YouTube Kids':'YouTube');
@@ -194,7 +201,7 @@ function draw(msg){
 const fx=c=>{app.classList.remove('yum','no','win');void app.offsetWidth;app.classList.add(c)};
 function speak(){const v=voice();if(!v)return;const u=new SpeechSynthesisUtterance(cur().w);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function press(k){
- if(busy||g.i>2||cur().r||cur().num)return;const w=cur(),L=[...w.w];
+ if(busy||g.i>=N||cur().r||cur().num)return;const w=cur(),L=[...w.w];
  if(k!=norm(L[g.n])){bad++;fx('no');return draw(bad>1?t().hint:'')}
  bad=0;g.n++;fx('yum');
  if(g.n<L.length)return draw();
@@ -202,18 +209,21 @@ function press(k){
 }
 function win(w){
  A[w.w]={e:w.e,n:(A[w.w]?.n||0)+(w.r?0:1)};save('tele-album',A);busy=true;fx('win');draw(t().ok[g.i]);speak();
- setTimeout(()=>{busy=false;g.i++;g.n=0;draw();if(g.i>2)fx('win')},1300);
+ setTimeout(()=>{busy=false;g.i++;g.n=0;draw();if(g.i>=N)fx('win')},1300);
 }
 function sum(n){
  const w=cur();if(busy||!w?.num)return;
  if(n!==10-w.q[w.k]){fx('no');return draw(t().again)}
  w.sol=1;busy=true;fx('win');draw(t().ok[w.k]);
- setTimeout(()=>{busy=false;w.sol=0;if(w.k<2)w.k++;else g.i++;draw();if(g.i>2)fx('win')},1100);
+ setTimeout(()=>{busy=false;w.sol=0;if(w.k<2)w.k++;else g.i++;draw();if(g.i>=N)fx('win')},1100);
 }
 function choose(i){
  const w=cur();if(busy||!w?.r)return;
  if(w.pics[i]==w.e){w.ok=1;return win(w)}
- w.out.push(i);fx('no');draw(t().no);busy=true;setTimeout(()=>{busy=false},900);
+ // Si falla, paraula i dibuixos nous: així no pot encertar descartant.
+ w.out.push(i);fx('no');draw(t().no);busy=true;
+ const q=W.map(([e,c,s])=>({e,l:w.l,w:w.l=='ca'?c:s,f:w.f+1})).filter(x=>x.w.length<6&&!g.words.some(y=>y.e==x.e));
+ const nou=reading(shuf(q)[0]);setTimeout(()=>{busy=false;g.words[g.i]=nou;draw()},1100);
 }
 // Es crida després de redibuixar el teclat, perquè el ressaltat no es perdi.
 function flash(k){const b=document.querySelector(`#keys [data-k="${k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),350)}}
@@ -229,10 +239,10 @@ for(const k of ['lang','game','mode','cas','dest','own','vids','mins']){$(k).val
 function check(){const n=lines().length,b=lines().filter((l,i)=>!parse(l,i));
  $('vmsg').textContent=!n?'Sense enllaços teus, surten els temes que ja porta el joc (futbol, robots, animals...).':b.length?'No serveix: '+b.join(', ')+'. Cal l’enllaç d’un vídeo o d’una llista copiat des de l’app de YouTube (no serveixen els de share.google ni els canals amb @).':n+(n==1?' enllaç correcte.':' enllaços correctes.');$('vmsg').className=!b.length?'be':'mal'}
 check();
-$('dset').onclose=()=>{if(busy)return;g.i>2?draw():fresh()}; // si ja ha acabat, conserva el premi
+$('dset').onclose=()=>{if(busy)return;g.i>=N?draw():fresh()}; // si ja ha acabat, conserva el premi
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 try{speechSynthesis.onvoiceschanged=()=>{$('say').hidden=noSay()}}catch{}
-const start=d=>{if(d?.words)g=d;else pick();if(g.i<3&&!cur().num&&(cur().ok||g.n>=[...cur().w].length)){g.i++;g.n=0}draw()};
+const start=d=>{if(d?.words)g=d;else pick();if(g.i<N&&!cur().num&&(cur().ok||g.n>=[...cur().w].length)){g.i++;g.n=0}draw()};
 start();
 if(clock('tele-end')>Date.now())watch(clock('tele-end'));else clock('tele-end',0);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
