@@ -3,7 +3,7 @@
 export const URL_JOC = 'https://antonisalvaalvarez.github.io/joc-de-paraules/';
 export const URL_YOUTUBE = 'https://m.youtube.com';
 export const CLAU = 'sessio-youtube';
-export const MINUTS_PER_DEFECTE = 10;
+export const MINUTS_PER_DEFECTE = 8;
 
 const HOSTS_JOC = ['antonisalvaalvarez.github.io'];
 const HOSTS_YOUTUBE = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'consent.youtube.com'];
@@ -92,4 +92,20 @@ true;
 `;
 
 export const JS_PARTIDA_NOVA = `var b = document.getElementById('more'); if (b) b.click(); true;`;
+// Avisa l'app quan un vídeo entra o surt de pantalla completa, i si és apaïsat.
+export const JS_YOUTUBE = `
+(function () {
+  if (window.__granApp) return;
+  window.__granApp = true;
+  document.addEventListener('fullscreenchange', function () {
+    var el = document.fullscreenElement;
+    var v = el && (el.tagName === 'VIDEO' ? el : el.querySelector('video'));
+    window.ReactNativeWebView.postMessage(JSON.stringify({
+      tipus: 'gran', si: !!el, apaisat: !v || !v.videoWidth || v.videoWidth >= v.videoHeight
+    }));
+  });
+})();
+true;
+`;
+export const JS_SURT_GRAN = `if (document.fullscreenElement) document.exitFullscreen(); true;`;
 export const JS_PAUSA = `document.querySelectorAll('video, audio').forEach(function (v) { v.pause(); }); true;`;
