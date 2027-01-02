@@ -24,7 +24,6 @@ header{display:flex;align-items:center;gap:8px}
 #pic{display:grid;place-items:center;background:#fff;border-radius:44px;width:min(100%,380px);height:min(100%,320px);font-size:clamp(100px,24vh,200px);line-height:1.1;box-shadow:0 8px 0 #b86a00}
 #pic.txt{width:min(100%,640px);font-weight:800;line-height:1;font-size:min(18vh,calc(min(84vw,560px)/var(--n)*1.35))}
 [hidden]{display:none!important}
-#say{position:absolute;right:4px;bottom:4px}
 #word{text-align:center}
 h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:800}
 #slots{display:flex;justify-content:center;gap:6px}
@@ -36,7 +35,6 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #keys button{flex:0 1 74px;height:clamp(48px,7.5vh,64px);padding:0;border:0;border-radius:12px;background:#fff;font-size:clamp(23px,4vw,31px);font-weight:800;line-height:1;box-shadow:0 4px 0 #b86a00}
 #keys div:not(.pics) button{flex:0 1 min(74px,calc((100% - 45px)/10))}
 #keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #b86a00}
-#keys button.hint{background:var(--red);color:#fff}
 #keys button[data-k]:active,#keys button.hit{background:var(--blue);color:#fff;transform:scale(1.18);box-shadow:0 0 0 4px #fff;position:relative;z-index:1}
 .wait #keys{opacity:.45;pointer-events:none}
 #keys div.pics{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:8px}
@@ -51,7 +49,7 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #go a{display:inline-flex;align-items:center;gap:14px;background:var(--red);color:#fff;text-decoration:none;font-size:28px;font-weight:800;line-height:1.1;padding:20px 34px;border-radius:40px;box-shadow:0 6px 0 #a11c1c}
 #go a::before{content:"";border:14px solid transparent;border-left:22px solid #fff;margin-right:-14px}
 #go button{margin-top:18px}
-.done #go{display:block}.done #word,.done #keys,.done #say{display:none!important}
+.done #go{display:block}.done #word,.done #keys{display:none!important}
 @media(prefers-reduced-motion:no-preference){
 .yum #pic{animation:y .28s}.no #slots,.no .txt{animation:n .3s}.win #pic{animation:j .6s}
 @keyframes y{50%{transform:scale(1.06)}}@keyframes n{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes j{30%{transform:translateY(-22px)}60%{transform:none}80%{transform:translateY(-8px)}}}
@@ -68,6 +66,9 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #foot.last #bar{background:var(--red)}
 #bye{white-space:nowrap}#foot .b{background:#fff;color:var(--ink)}
 #vmsg{border-radius:12px;padding:8px 12px;margin:0;overflow-wrap:anywhere;background:#ffe1df}#vmsg.be{background:#d9f5dc}
+#rtab{width:100%;border-collapse:collapse;font-size:15px;line-height:1.15}#rtab th{text-align:center;vertical-align:bottom;padding:4px}#rtab td{text-align:center;font-size:24px;font-weight:800;padding:6px 4px;border-top:2px solid #14205c22}#rtab tbody th{text-align:left;font-size:17px;border-top:2px solid #14205c22}
+#rtab td:nth-child(2){color:#14702c}#rtab td:nth-child(3){color:#a3410a}
+#rsum{margin:0 0 6px}#rdet{margin:12px 0}#rdet summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;cursor:pointer}#rlist{list-style:none;margin:0 0 12px;padding:0}#rlist li{padding:7px 0;border-top:1px solid #14205c22;overflow-wrap:anywhere}.nota{font-size:15px;margin:8px 0 22px}
 dialog{border:0;border-radius:24px;padding:22px;width:min(560px,calc(100% - 24px));max-height:88%;color:var(--ink);background:#fff}
 dialog::backdrop{background:#14205cb0}
 dialog h2{margin:0 0 10px;font-size:26px;line-height:1.1}
@@ -86,7 +87,7 @@ header{grid-column:1/3}#stage{grid-row:2/4}#word{align-self:center}#go{grid-row:
 <main id="app">
 <header><div id="prog" role="img"></div><button class="b" id="alb">Àlbum</button><button class="b" id="set">Adults</button></header>
 <div id="stage">
-<div id="pic" aria-live="polite"></div><button class="b" id="say">Escolta</button></div>
+<div id="pic" aria-live="polite"></div></div>
 <section id="word"><h1 id="msg" aria-live="polite"></h1><div id="slots"></div></section>
 <div id="keys"></div>
 <section id="go"><h1 id="wow"></h1><a id="yt" target="_blank" rel="noopener"></a><br><button class="b" id="more"></button></section>
@@ -94,21 +95,24 @@ header{grid-column:1/3}#stage{grid-row:2/4}#word{align-self:center}#go{grid-row:
 <section id="watch" hidden><div id="list"></div><div id="player"></div><div id="foot"><b id="bye" aria-live="polite"></b><span><i id="bar"></i></span><button class="b" id="back"></button></div></section>
 <dialog id="dalb"><h2 id="albt"></h2><div id="cards"></div><button class="b" data-x>Tanca</button></dialog>
 <dialog id="dgate"><form id="gate"><h2>Només per a adults</h2><label><span id="sum"></span><input id="ans" inputmode="numeric" autocomplete="off"></label><button class="b">Entra</button> <button class="b" type="button" data-x>Tanca</button></form></dialog>
-<dialog id="dset"><h2>Ajustos</h2>
+<dialog id="dset"><h2>Com ho fa</h2><p id="rsum"></p>
+<table id="rtab"><thead><tr><th></th><th>Sol, a la primera</th><th>Amb errades</th></tr></thead><tbody></tbody></table>
+<details id="rdet"><summary>Últims exercicis</summary><ul id="rlist"></ul><button class="b" id="rdel" type="button"></button></details>
+<p class="nota">El joc no li dona cap ajuda. No pot saber si l’ajuda algú del costat.</p>
+<h2>Ajustos</h2>
 <label>Llengua<select id="lang"><option value="ca">Català</option><option value="es">Castellà</option><option value="all">Totes dues</option></select></label>
 <label>Joc<select id="game"><option value="both">Llegir i escriure</option><option value="write">Només escriure</option><option value="read">Només llegir</option></select></label>
-<label>Dificultat en escriure<select id="mode"><option value="copy">Copiar: veu les lletres</option><option value="prog">Progressiu: les amaga quan ja ha escrit la paraula 2 cops</option><option value="mem">De memòria: només el dibuix</option></select></label>
 <label>Lletra<select id="cas"><option value="up">MAJÚSCULES</option><option value="low">minúscules</option></select></label>
 <label>En acabar obre<select id="dest"><option value="in">Vídeos dins del joc, amb temps limitat</option><option value="yt">YouTube</option><option value="kids">YouTube Kids</option></select></label>
 <label>Vídeos: un enllaç de YouTube per línia (vídeo o llista). Hi pots posar un nom al davant<textarea id="vids" rows="4" placeholder="Dinosaures https://youtube.com/playlist?list=..."></textarea></label><p id="vmsg" role="status"></p>
 <label>Temps de vídeos<select id="mins"><option value="5">5 minuts</option><option value="8">8 minuts</option><option value="10">10 minuts</option><option value="15">15 minuts</option><option value="20">20 minuts</option></select></label>
-<label>Paraules vostres, separades per comes (noms, personatges...). Surten per escriure, no per llegir<textarea id="own" rows="2"></textarea></label>
+<label>Paraules vostres, separades per comes (noms, personatges...). No tenen dibuix: surten escrites i les ha de copiar<textarea id="own" rows="2"></textarea></label>
 <button class="b" data-x>Desa i torna al joc</button></dialog>
 <script>{
 const $=i=>document.getElementById(i),app=$('app');
 const W=`🐱 gat gato|☀️ sol sol|🏠 casa casa|🐶 gos perro|🐟 peix pez|🌙 lluna luna|🌸 flor flor|🍞 pa pan|🍎 poma manzana|🥚 ou huevo|🚂 tren tren|🚗 cotxe coche|🐮 vaca vaca|🐷 porc cerdo|👃 nas nariz|🦶 peu pie|⚽ pilota pelota|🐵 mico mono|🌹 rosa rosa|🍐 pera pera|🎈 globus globo|🔑 clau llave|🛏️ llit cama|⛵ barca barco|🧀 formatge queso|🍇 raïm uvas|🐻 os oso|🐸 granota rana|🌳 arbre árbol|🔥 foc fuego|☁️ núvol nube|🤖 robot robot`.split('|').map(x=>x.split(' '));
-const T={ca:{ask:'Escriu què és',rd:'Llegeix i toca el dibuix',no:'Gairebé! Prova amb una altra',ok:['Molt bé!','Genial!','Ho has clavat!'],hint:'Busca la lletra vermella',amics:'Amics del 10',again:'Torna-ho a provar',wow:'Ho has aconseguit!',more:'Vull jugar més',alb:'Paraules que ja sé',none:'Encara no n’hi ha cap. Fes la primera!',go:'Mira ',vid:'vídeos',back:'Torna al joc',last:'Queda 1 minut!',end:'S’ha acabat el temps. Juguem!'},
-es:{ask:'Escribe qué es',rd:'Lee y toca el dibujo',no:'¡Casi! Prueba con otra',ok:['¡Muy bien!','¡Genial!','¡Lo has clavado!'],hint:'Busca la letra roja',amics:'Amigos del 10',again:'Prueba otra vez',wow:'¡Lo has conseguido!',more:'Quiero jugar más',alb:'Palabras que ya sé',none:'Todavía no hay ninguna. ¡Haz la primera!',go:'Ver ',vid:'vídeos',back:'Volver al juego',last:'¡Queda 1 minuto!',end:'Se acabó el tiempo. ¡A jugar!'}};
+const T={ca:{ask:'Escriu què és',rd:'Llegeix i toca el dibuix',no:'Gairebé! Prova amb una altra',ok:['Molt bé!','Genial!','Ho has clavat!'],amics:'Amics del 10',again:'Torna-ho a provar',wow:'Ho has aconseguit!',more:'Vull jugar més',alb:'Paraules que ja sé',none:'Encara no n’hi ha cap. Fes la primera!',go:'Mira ',vid:'vídeos',back:'Torna al joc',last:'Queda 1 minut!',end:'S’ha acabat el temps. Juguem!'},
+es:{ask:'Escribe qué es',rd:'Lee y toca el dibujo',no:'¡Casi! Prueba con otra',ok:['¡Muy bien!','¡Genial!','¡Lo has clavado!'],amics:'Amigos del 10',again:'Prueba otra vez',wow:'¡Lo has conseguido!',more:'Quiero jugar más',alb:'Palabras que ya sé',none:'Todavía no hay ninguna. ¡Haz la primera!',go:'Ver ',vid:'vídeos',back:'Volver al juego',last:'¡Queda 1 minuto!',end:'Se acabó el tiempo. ¡A jugar!'}};
 const load=(k,d)=>{try{return {...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const S=load('tele-set',{lang:'ca',mode:'mem',cas:'up',dest:'in',own:'',game:'both',vids:'',mins:'8'}),A=load('tele-album',{});
 if(!S.v){S.v=2;S.mode='mem';save('tele-set',S)}
@@ -123,7 +127,7 @@ const cur=()=>g.words[g.i],t=()=>T[(cur()||g.words[N-1]).l];
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 // Converteix una paraula en exercici de llegir: 4 dibuixos, un de correcte.
 function reading(x){
- const fl='🌸🌹';x.r=1;x.out=[];x.f=x.f||0;
+ const fl='🌸🌹';x.r=1;x.out=[];
  x.pics=shuf(W.map(([e])=>e)).filter(e=>e!=x.e&&!(fl.includes(e)&&fl.includes(x.e))).slice(0,3);
  x.pics.splice(Math.floor(Math.random()*4),0,x.e);return x;
 }
@@ -140,9 +144,8 @@ function pick(){
  out.push({num:1,l:out[1].l,q:mix([1,2,3,4,5,6,7,8,9].map(n=>({n}))).map(x=>x.n).slice(0,3),k:0});
  g={words:out,i:0,n:0};
 }
-const hidden=()=>{const w=cur();return w.e!='⭐'&&(S.mode=='mem'||S.mode=='prog'&&(A[w.w]?.n||0)>=2)};
+const hidden=()=>cur().e!='⭐'; // les paraules vostres no tenen dibuix: s'han de copiar
 const voice=()=>{try{return speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(cur()?.l))}catch{}};
-const noSay=()=>!!cur()?.num||!voice()||!!(cur()?.r&&!cur().ok&&cur().f<2);
 // Una línia: nom opcional + enllaç. Retorna null si l'enllaç no serveix.
 function parse(line,i){
  const m=line.match(/^(.*?)((?:https?:\/\/|www\.|m\.|youtu)\S+)/i);if(!m)return null;
@@ -188,45 +191,62 @@ function draw(msg){
  $('yt').target=APP&&!k?'_self':'_blank';$('yt').textContent=x.go+(inn?x.vid:k?'YouTube Kids':'YouTube');
  $('wow').textContent=x.wow;$('more').textContent=x.more;
  if(d)return;
- if(nm){$('msg').textContent=msg||x.amics;$('say').hidden=true;
+ if(nm){$('msg').textContent=msg||x.amics;
   $('pic').innerHTML=`<b>${w.q[w.k]}</b>+<span>${w.sol?10-w.q[w.k]:'?'}</span>=<i style="font-style:normal">10</i>`;
   $('slots').replaceChildren();
   $('keys').innerHTML='<div class="nums">'+[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')+'</div>';return}
- $('msg').textContent=msg||(w.r?x.rd:x.ask);$('say').hidden=noSay();
+ $('msg').textContent=msg||(w.r?x.rd:x.ask);
  if(w.r){$('slots').replaceChildren();
   $('keys').innerHTML='<div class="pics">'+w.pics.map((e,i)=>`<button data-p="${i}" ${w.out.includes(i)||w.ok&&e!=w.e?'disabled':''}>${e}</button>`).join('')+'</div>';return}
  $('slots').replaceChildren(...[...w.w].map((c,i)=>{const b=document.createElement('b');b.textContent=i<g.n||!hidden()?cs(c):'';b.className=i<g.n?'on':i==g.n?'now':'';return b}));
- const need=norm([...w.w][g.n]||'');
- $('keys').innerHTML=['qwertyuiop','asdfghjkl'+(w.l=='es'?'ñ':'ç'),'zxcvbnm'].map(r=>'<div>'+[...r].map(c=>`<button data-k="${c}" class="${bad>3&&c==need?'hint':''}">${cs(c)}</button>`).join('')+'</div>').join('');
+ $('keys').innerHTML=['qwertyuiop','asdfghjkl'+(w.l=='es'?'ñ':'ç'),'zxcvbnm'].map(r=>'<div>'+[...r].map(c=>`<button data-k="${c}">${cs(c)}</button>`).join('')+'</div>').join('');
 }
 const fx=c=>{app.classList.remove('yum','no','win');void app.offsetWidth;app.classList.add(c)};
 function speak(){const v=voice();if(!v)return;const u=new SpeechSynthesisUtterance(cur().w);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+// Registre per als pares, només en aquest dispositiu. k: l=llegir, e=escriure, s=sumes; x: errades; h: notes.
+let LOG=load('tele-log',{a:[]}).a;
+function note(k,w,x,h){LOG.push({t:Date.now(),k,w,x,h:h.filter(Boolean)});LOG=LOG.slice(-400);save('tele-log',{a:LOG})}
+function report(){
+ const K={l:'Llegir',e:'Escriure',s:'Amics del 10'},R=LOG.filter(y=>y.t>Date.now()-7*864e5),el=(n,x)=>{const e=document.createElement(n);e.textContent=x;return e};
+ const how=y=>y.x.length?1:0;
+ $('rsum').textContent=R.length?`Últims 7 dies: ${R.length} exercicis.`:'Encara no hi ha dades. Apareixeran quan faci exercicis.';
+ $('rtab').tBodies[0].replaceChildren(...Object.keys(K).map(k=>{const tr=document.createElement('tr'),c=[0,0];R.filter(y=>y.k==k).forEach(y=>c[how(y)]++);tr.append(el('th',K[k]),...c.map(n=>el('td',n)));return tr}));
+ $('rtab').hidden=$('rdet').hidden=!R.length;
+ $('rlist').replaceChildren(...R.slice(-30).reverse().map(y=>{const d=new Date(y.t),li=el('li','');li.append(el('b',y.w),` · ${K[y.k]} · `,y.x.length?(y.k=='e'?'s’ha equivocat amb ':'ha respost ')+y.x.join(', '):y.h.length?'':'sol, a la primera',y.h.length?(y.x.length?' · ':'')+y.h.join(', '):'',` · ${d.toLocaleDateString('ca',{day:'numeric',month:'numeric'})} ${d.toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'})}`);return li}));
+ $('rdel').textContent='Esborra aquestes dades';
+}
 // Espera després d'un error, perquè no serveixi anar provant a l'atzar.
 function pause(f){busy=true;app.classList.add('wait');setTimeout(()=>{busy=false;app.classList.remove('wait');f?.()},1000)}
 function press(k){
  if(busy||g.i>=N||cur().r||cur().num)return;const w=cur(),L=[...w.w];
- if(k!=norm(L[g.n])){bad++;fx('no');draw(bad>3?t().hint:t().again);return pause()}
+ if(k!=norm(L[g.n])){bad++;(w.x??=[]).push(cs(k));fx('no');
+  if(bad<4||!hidden()){draw(t().again);return pause()}
+  // Quart error a la mateixa lletra: paraula nova, sense donar la resposta.
+  note('e',cs(w.w),w.x.slice(0,12),['no l’ha acabada']);draw(t().no);
+  const q=shuf(W.map(([e,c,s])=>({e,l:w.l,w:w.l=='ca'?c:s})).filter(x=>x.w.length<6&&!g.words.some(y=>y.e==x.e)))[0];
+  return pause(()=>{bad=0;g.n=0;g.words[g.i]=q;draw()})}
  bad=0;g.n++;fx('yum');
  if(g.n<L.length)return draw();
  win(w);
 }
 function win(w){
+ if(w.r)note('l',cs(w.w),[],[]);else note('e',cs(w.w),(w.x||[]).slice(0,12),[!hidden()&&'copiant']);
  A[w.w]={e:w.e,n:(A[w.w]?.n||0)+(w.r?0:1)};save('tele-album',A);busy=true;fx('win');draw(t().ok[g.i]);speak();
  setTimeout(()=>{busy=false;g.i++;g.n=0;draw();if(g.i>=N)fx('win')},1300);
 }
 function sum(n){
  const w=cur();if(busy||!w?.num)return;
  if(n!==10-w.q[w.k]){ // si falla, una suma diferent
-  fx('no');draw(t().again);const q=shuf([1,2,3,4,5,6,7,8,9]).find(x=>!w.q.includes(x));return pause(()=>{w.q[w.k]=q;draw()})}
- w.sol=1;busy=true;fx('win');draw(t().ok[w.k]);
+  note('s',w.q[w.k]+' + ? = 10',[n],[]);fx('no');draw(t().again);const q=shuf([1,2,3,4,5,6,7,8,9]).find(x=>!w.q.includes(x));return pause(()=>{w.q[w.k]=q;draw()})}
+ note('s',w.q[w.k]+' + ? = 10',[],[]);w.sol=1;busy=true;fx('win');draw(t().ok[w.k]);
  setTimeout(()=>{busy=false;w.sol=0;if(w.k<2)w.k++;else g.i++;draw();if(g.i>=N)fx('win')},1100);
 }
 function choose(i){
  const w=cur();if(busy||!w?.r)return;
  if(w.pics[i]==w.e){w.ok=1;return win(w)}
  // Si falla, paraula i dibuixos nous: així no pot encertar descartant.
- w.out.push(i);fx('no');draw(t().no);busy=true;
- const q=W.map(([e,c,s])=>({e,l:w.l,w:w.l=='ca'?c:s,f:w.f+1})).filter(x=>x.w.length<6&&!g.words.some(y=>y.e==x.e));
+ note('l',cs(w.w),[w.pics[i]],[]);w.out.push(i);fx('no');draw(t().no);busy=true;
+ const q=W.map(([e,c,s])=>({e,l:w.l,w:w.l=='ca'?c:s})).filter(x=>x.w.length<6&&!g.words.some(y=>y.e==x.e));
  const nou=reading(shuf(q)[0]);setTimeout(()=>{busy=false;g.words[g.i]=nou;draw()},1100);
 }
 // Es crida després de redibuixar el teclat, perquè el ressaltat no es perdi.
@@ -234,18 +254,18 @@ function flash(k){const b=document.querySelector(`#keys [data-k="${k}"]`);if(b){
 const fresh=()=>{bad=0;pick();draw()};
 $('keys').onclick=e=>{const k=e.target.dataset.k;if(k){press(k);flash(k)}else if(e.target.dataset.n)sum(+e.target.dataset.n);else if(e.target.dataset.p)choose(+e.target.dataset.p)};
 addEventListener('keydown',e=>{if(end||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(/^[1-9]$/.test(e.key))sum(+e.key);if(/^\p{L}$/u.test(e.key)){const k=norm(e.key);press(k);if(/^[a-zñç]$/.test(k))flash(k)}});
-$('say').onclick=speak;$('more').onclick=fresh;$('yt').onclick=e=>{if(S.dest=='in'){e.preventDefault();watch()}else setTimeout(fresh,1500)};$('back').onclick=()=>stop();
+$('more').onclick=fresh;$('yt').onclick=e=>{if(S.dest=='in'){e.preventDefault();watch()}else setTimeout(fresh,1500)};$('back').onclick=()=>stop();
 $('alb').onclick=()=>{const l=Object.entries(A);$('albt').textContent=l.length?`${t().alb}: ${l.length}`:t().none;
  $('cards').replaceChildren(...l.map(([w,v])=>{const d=document.createElement('div'),s=document.createElement('span');s.textContent=v.e;d.append(s,cs(w));return d}));$('dalb').showModal()};
 let r;$('set').onclick=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);r=a*b;$('sum').textContent=`Quant fan ${a} × ${b}?`;$('ans').value='';$('dgate').showModal()};
-$('gate').onsubmit=e=>{e.preventDefault();if(+$('ans').value!==r){$('ans').value='';return}$('dgate').close();$('dset').showModal()};
-for(const k of ['lang','game','mode','cas','dest','own','vids','mins']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;save('tele-set',S);check()}}
+$('gate').onsubmit=e=>{e.preventDefault();if(+$('ans').value!==r){$('ans').value='';return}$('dgate').close();report();$('dset').showModal();$('dset').scrollTop=0};
+for(const k of ['lang','game','cas','dest','own','vids','mins']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;save('tele-set',S);check()}}
 function check(){const n=lines().length,b=lines().filter((l,i)=>!parse(l,i));
  $('vmsg').textContent=!n?'Sense enllaços teus, surten els temes que ja porta el joc (futbol, robots, animals...).':b.length?'No serveix: '+b.join(', ')+'. Cal l’enllaç d’un vídeo o d’una llista copiat des de l’app de YouTube (no serveixen els de share.google ni els canals amb @).':n+(n==1?' enllaç correcte.':' enllaços correctes.');$('vmsg').className=!b.length?'be':'mal'}
 check();
+$('rdel').onclick=()=>{if($('rdel').textContent[0]!='S'){$('rdel').textContent='Segur? Toca un altre cop';return}LOG=[];save('tele-log',{a:[]});report()};
 $('dset').onclose=()=>{if(busy)return;g.i>=N?draw():fresh()}; // si ja ha acabat, conserva el premi
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-try{speechSynthesis.onvoiceschanged=()=>{$('say').hidden=noSay()}}catch{}
 const start=d=>{if(d?.words)g=d;else pick();if(g.i<N&&!cur().num&&(cur().ok||g.n>=[...cur().w].length)){g.i++;g.n=0}draw()};
 start();
 if(clock('tele-end')>Date.now())watch(clock('tele-end'));else clock('tele-end',0);
