@@ -38,6 +38,7 @@ h1{font-size:clamp(20px,3.5vw,30px);line-height:1.1;margin:0 0 8px;font-weight:8
 #keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #b86a00}
 #keys button.hint{background:var(--red);color:#fff}
 #keys button[data-k]:active,#keys button.hit{background:var(--blue);color:#fff;transform:scale(1.18);box-shadow:0 0 0 4px #fff;position:relative;z-index:1}
+.wait #keys{opacity:.45;pointer-events:none}
 #keys div.pics{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:8px}
 #keys .pics button{height:auto;aspect-ratio:1;max-height:150px;border-radius:20px;font-size:clamp(46px,13vw,88px)}
 #keys .pics button:disabled{opacity:.3;box-shadow:none}
@@ -196,13 +197,15 @@ function draw(msg){
   $('keys').innerHTML='<div class="pics">'+w.pics.map((e,i)=>`<button data-p="${i}" ${w.out.includes(i)||w.ok&&e!=w.e?'disabled':''}>${e}</button>`).join('')+'</div>';return}
  $('slots').replaceChildren(...[...w.w].map((c,i)=>{const b=document.createElement('b');b.textContent=i<g.n||!hidden()?cs(c):'';b.className=i<g.n?'on':i==g.n?'now':'';return b}));
  const need=norm([...w.w][g.n]||'');
- $('keys').innerHTML=['qwertyuiop','asdfghjkl'+(w.l=='es'?'ñ':'ç'),'zxcvbnm'].map(r=>'<div>'+[...r].map(c=>`<button data-k="${c}" class="${bad>1&&c==need?'hint':''}">${cs(c)}</button>`).join('')+'</div>').join('');
+ $('keys').innerHTML=['qwertyuiop','asdfghjkl'+(w.l=='es'?'ñ':'ç'),'zxcvbnm'].map(r=>'<div>'+[...r].map(c=>`<button data-k="${c}" class="${bad>3&&c==need?'hint':''}">${cs(c)}</button>`).join('')+'</div>').join('');
 }
 const fx=c=>{app.classList.remove('yum','no','win');void app.offsetWidth;app.classList.add(c)};
 function speak(){const v=voice();if(!v)return;const u=new SpeechSynthesisUtterance(cur().w);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+// Espera després d'un error, perquè no serveixi anar provant a l'atzar.
+function pause(f){busy=true;app.classList.add('wait');setTimeout(()=>{busy=false;app.classList.remove('wait');f?.()},1000)}
 function press(k){
  if(busy||g.i>=N||cur().r||cur().num)return;const w=cur(),L=[...w.w];
- if(k!=norm(L[g.n])){bad++;fx('no');return draw(bad>1?t().hint:'')}
+ if(k!=norm(L[g.n])){bad++;fx('no');draw(bad>3?t().hint:t().again);return pause()}
  bad=0;g.n++;fx('yum');
  if(g.n<L.length)return draw();
  win(w);
@@ -213,7 +216,8 @@ function win(w){
 }
 function sum(n){
  const w=cur();if(busy||!w?.num)return;
- if(n!==10-w.q[w.k]){fx('no');return draw(t().again)}
+ if(n!==10-w.q[w.k]){ // si falla, una suma diferent
+  fx('no');draw(t().again);const q=shuf([1,2,3,4,5,6,7,8,9]).find(x=>!w.q.includes(x));return pause(()=>{w.q[w.k]=q;draw()})}
  w.sol=1;busy=true;fx('win');draw(t().ok[w.k]);
  setTimeout(()=>{busy=false;w.sol=0;if(w.k<2)w.k++;else g.i++;draw();if(g.i>=N)fx('win')},1100);
 }
